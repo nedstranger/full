@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ye Olde Advente Calendar — Ned Stranger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600&family=MedievalSharp&display=swap');
+
+        :root {
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-sans: 'Montserrat', sans-serif;
+            --font-olde: 'MedievalSharp', cursive;
+            --color-light: #F4F4F4;
+            --color-dark: #1A1A1A;
+            --color-accent: #B0A175;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background-color: var(--color-dark);
+            color: var(--color-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(26, 26, 26, 0.7);
+            backdrop-filter: blur(5px);
+        }
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            color: var(--color-light);
+            text-decoration: none;
+        }
+        nav a {
+            color: var(--color-light);
+            text-decoration: none;
+            margin-left: 2rem;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+        nav a:hover {
+            color: var(--color-accent);
+        }
+        .contact-button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--color-light);
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        .contact-button:hover {
+            background-color: var(--color-light);
+            color: var(--color-dark);
+        }
+
+        /* --- Page Hero --- */
+        .page-hero {
+            padding-top: 13rem;
+            padding-bottom: 3rem;
+            text-align: center;
+        }
+        .page-hero h1 {
+            font-family: var(--font-olde);
+            font-size: 4.5rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+        }
+        .page-hero p {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .intro {
+            max-width: 620px;
+            margin: 0 auto 4rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.85;
+        }
+
+        /* --- Calendar Grid --- */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            padding-bottom: 6rem;
+        }
+
+        .door {
+            position: relative;
+            aspect-ratio: 1;
+            background: rgba(244, 244, 244, 0.04);
+            border: 1px solid rgba(244, 244, 244, 0.15);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-olde);
+            color: var(--color-light);
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+        }
+        .door .roman {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+        .door .arabic {
+            margin-top: 0.3rem;
+            font-family: var(--font-sans);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+        .door:not(.locked):hover {
+            background: rgba(176, 161, 117, 0.12);
+            border-color: var(--color-accent);
+            transform: translateY(-2px);
+        }
+        .door.opened {
+            border-color: var(--color-accent);
+            background: rgba(176, 161, 117, 0.1);
+        }
+        .door.opened::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-accent);
+        }
+        .door.locked {
+            cursor: not-allowed;
+            opacity: 0.35;
+        }
+        .door.locked i {
+            font-size: 0.9rem;
+            margin-top: 0.4rem;
+            opacity: 0.6;
+        }
+
+        /* --- Day Modal --- */
+        #day-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(26, 26, 26, 0.88);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        #day-modal.active {
+            display: flex;
+        }
+        .modal-box {
+            max-width: 480px;
+            width: 100%;
+            background: var(--color-dark);
+            border: 1px solid rgba(244, 244, 244, 0.15);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .modal-box .modal-roman {
+            font-family: var(--font-olde);
+            font-size: 2.2rem;
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+        }
+        .modal-box .modal-day {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+            margin-bottom: 1.5rem;
+        }
+        .modal-box .modal-quote {
+            font-size: 1.4rem;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 1rem;
+        }
+        .modal-box .modal-source {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.5;
+            margin-bottom: 2rem;
+        }
+        .modal-audio-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .modal-audio-wrap audio {
+            width: 100%;
+            max-width: 360px;
+            accent-color: var(--color-accent);
+        }
+        .modal-audio-fallback {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            opacity: 0.45;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            background: none;
+            border: none;
+            color: var(--color-light);
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(244, 244, 244, 0.1);
+        }
+        footer p {
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .page-hero h1 {
+                font-size: 2.8rem;
+            }
+            header {
+                padding: 1rem;
+            }
+            nav {
+                display: none;
+            }
+            .calendar-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        @media (max-width: 480px) {
+            .calendar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.6rem;
+            }
+            .door .roman {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo">Ned Stranger</a>
+        <nav>
+            <a href="/#about">About</a>
+            <a href="/#music">Music</a>
+            <a href="/#contact" class="contact-button">Contact</a>
+        </nav>
+    </header>
+
+    <div class="page-hero container">
+        <h1>Ye Olde Advente Calendar</h1>
+        <p>Four &amp; Twenty Verses of Love, Set to Classical Guitar</p>
+    </div>
+
+    <p class="intro container">A yuletide countdown of four and twenty mornings, each unveiling a line of Shakespeare on love &mdash; or something nearer to it &mdash; laid over a new classical guitar recording. Open what thou mayest; the rest shall bide their time, under lock and key, until their appointed day.</p>
+
+    <div class="calendar-grid container" id="calendar-grid"></div>
+
+    <footer>
+        <p>© 2026 Ned Stranger. All rights reserved.</p>
+        <p>Website design by Ned Stranger</p>
+    </footer>
+
+    <div id="day-modal">
+        <div class="modal-box">
+            <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+            <div class="modal-roman" id="modal-roman"></div>
+            <div class="modal-day" id="modal-day"></div>
+            <div class="modal-quote" id="modal-quote"></div>
+            <div class="modal-source" id="modal-source"></div>
+            <div class="modal-audio-wrap" id="modal-audio-wrap"></div>
+        </div>
+    </div>
+
+    <script>
+        // ------------------------------------------------------------------
+        // Each day pairs a Shakespeare line on love (or desire) with a
+        // classical guitar recording. Drop the audio files into
+        // Assets/Audio/Advent/ named 01.mp3, 02.mp3, ... 24.mp3 — see the
+        // README in that folder for the full day-by-day list.
+        // ------------------------------------------------------------------
+        const AUDIO_DIR = 'Assets/Audio/Advent/';
+
+        const DOORS = [
+            { quote: "If music be the food of love, play on.", source: "Twelfth Night, Act 1, Scene 1" },
+            { quote: "The course of true love never did run smooth.", source: "A Midsummer Night's Dream, Act 1, Scene 1" },
+            { quote: "Love looks not with the eyes, but with the mind, and therefore is winged Cupid painted blind.", source: "A Midsummer Night's Dream, Act 1, Scene 1" },
+            { quote: "Love is a smoke made with the fume of sighs.", source: "Romeo and Juliet, Act 1, Scene 1" },
+            { quote: "But soft, what light through yonder window breaks? It is the east, and Juliet is the sun.", source: "Romeo and Juliet, Act 2, Scene 2" },
+            { quote: "O, swear not by the moon, the inconstant moon, that monthly changes in her circled orb.", source: "Romeo and Juliet, Act 2, Scene 2" },
+            { quote: "My bounty is as boundless as the sea, my love as deep.", source: "Romeo and Juliet, Act 2, Scene 2" },
+            { quote: "Shall I compare thee to a summer's day? Thou art more lovely and more temperate.", source: "Sonnet 18" },
+            { quote: "My mistress' eyes are nothing like the sun.", source: "Sonnet 130" },
+            { quote: "My love is as a fever, longing still for that which longer nurseth the disease.", source: "Sonnet 147" },
+            { quote: "When my love swears that she is made of truth, I do believe her, though I know she lies.", source: "Sonnet 138" },
+            { quote: "Being your slave, what should I do but tend upon the hours and times of your desire?", source: "Sonnet 57" },
+            { quote: "Love is a spirit all compact of fire.", source: "Venus and Adonis" },
+            { quote: "Love comforteth like sunshine after rain.", source: "Venus and Adonis" },
+            { quote: "The lunatic, the lover, and the poet are of imagination all compact.", source: "A Midsummer Night's Dream, Act 5, Scene 1" },
+            { quote: "O, she doth teach the torches to burn bright.", source: "Romeo and Juliet, Act 1, Scene 5" },
+            { quote: "She is a woman, therefore may be wooed; she is a woman, therefore may be won.", source: "Titus Andronicus, Act 2, Scene 1" },
+            { quote: "There's beggary in the love that can be reckoned.", source: "Antony and Cleopatra, Act 1, Scene 1" },
+            { quote: "Age cannot wither her, nor custom stale her infinite variety.", source: "Antony and Cleopatra, Act 2, Scene 2" },
+            { quote: "Lovers can see to do their amorous rites by their own beauties.", source: "Romeo and Juliet, Act 3, Scene 2" },
+            { quote: "Come, night; come, Romeo; come, thou day in night; for thou wilt lie upon the wings of night whiter than new snow upon a raven's back.", source: "Romeo and Juliet, Act 3, Scene 2" },
+            { quote: "Give me my Romeo; and, when I shall die, take him and cut him out in little stars.", source: "Romeo and Juliet, Act 3, Scene 2" },
+            { quote: "Two loves I have of comfort and despair.", source: "Sonnet 144" },
+            { quote: "Let me not to the marriage of true minds admit impediments. Love is not love which alters when it alteration finds.", source: "Sonnet 116" }
+        ];
+
+        const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII",
+                        "XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI","XXII","XXIII","XXIV"];
+
+        // Add ?preview=1 to the URL to unlock every door while testing.
+        const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
+
+        const today = new Date();
+        const isDecember = today.getMonth() === 11; // 0-indexed, 11 = December
+        const dayOfMonth = today.getDate();
+
+        function isUnlocked(day) {
+            if (PREVIEW) return true;
+            if (!isDecember) return false;
+            return dayOfMonth >= day;
+        }
+
+        const grid = document.getElementById('calendar-grid');
+        DOORS.forEach((entry, i) => {
+            const day = i + 1;
+            const unlocked = isUnlocked(day);
+
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'door' + (unlocked ? '' : ' locked');
+            el.setAttribute('data-day', day);
+            el.innerHTML = unlocked
+                ? `<span class="roman">${ROMAN[i]}</span><span class="arabic"><i class="fas fa-music"></i> Dec ${day}</span>`
+                : `<span class="roman">${ROMAN[i]}</span><i class="fas fa-lock"></i>`;
+
+            if (unlocked) {
+                el.addEventListener('click', () => openDoor(day, el));
+            } else {
+                el.disabled = true;
+                el.title = `Returneth anon — this door openeth on the ${day}${ordinalSuffix(day)} of December.`;
+            }
+
+            grid.appendChild(el);
+        });
+
+        function ordinalSuffix(n) {
+            if (n % 100 >= 11 && n % 100 <= 13) return 'th';
+            switch (n % 10) {
+                case 1: return 'st';
+                case 2: return 'nd';
+                case 3: return 'rd';
+                default: return 'th';
+            }
+        }
+
+        const modal = document.getElementById('day-modal');
+        const modalRoman = document.getElementById('modal-roman');
+        const modalDay = document.getElementById('modal-day');
+        const modalQuote = document.getElementById('modal-quote');
+        const modalSource = document.getElementById('modal-source');
+        const modalAudioWrap = document.getElementById('modal-audio-wrap');
+
+        function openDoor(day, el) {
+            el.classList.add('opened');
+            const entry = DOORS[day - 1];
+            modalRoman.textContent = ROMAN[day - 1];
+            modalDay.textContent = `December ${day}`;
+            modalQuote.textContent = `“${entry.quote}”`;
+            modalSource.textContent = entry.source;
+
+            const fileName = String(day).padStart(2, '0') + '.mp3';
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.preload = 'none';
+            audio.src = AUDIO_DIR + fileName;
+
+            const fallback = document.createElement('div');
+            fallback.className = 'modal-audio-fallback';
+            fallback.textContent = 'The recording for this day is still being set down. Returneth anon.';
+            fallback.hidden = true;
+
+            audio.addEventListener('error', () => {
+                audio.hidden = true;
+                fallback.hidden = false;
+            });
+
+            modalAudioWrap.replaceChildren(audio, fallback);
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalAudioWrap.querySelectorAll('audio').forEach(a => a.pause());
+        }
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+
+</body>
+</html>
