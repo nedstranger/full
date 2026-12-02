@@ -528,29 +528,29 @@
 
         const DOORS = [
             { quote: "If music be the food of love, play on.", source: "Twelfth Night, Act 1, Scene 1" },
-            { quote: "The course of true love never did run smooth.", source: "A Midsummer Night's Dream, Act 1, Scene 1" },
-            { quote: "Love looks not with the eyes, but with the mind, and therefore is winged Cupid painted blind.", source: "A Midsummer Night's Dream, Act 1, Scene 1" },
-            { quote: "Love is a smoke made with the fume of sighs.", source: "Romeo and Juliet, Act 1, Scene 1" },
-            { quote: "But soft, what light through yonder window breaks? It is the east, and Juliet is the sun.", source: "Romeo and Juliet, Act 2, Scene 2" },
-            { quote: "O, swear not by the moon, the inconstant moon, that monthly changes in her circled orb.", source: "Romeo and Juliet, Act 2, Scene 2" },
-            { quote: "My bounty is as boundless as the sea, my love as deep.", source: "Romeo and Juliet, Act 2, Scene 2" },
-            { quote: "Shall I compare thee to a summer's day? Thou art more lovely and more temperate.", source: "Sonnet 18" },
-            { quote: "My mistress' eyes are nothing like the sun.", source: "Sonnet 130" },
-            { quote: "My love is as a fever, longing still for that which longer nurseth the disease.", source: "Sonnet 147" },
-            { quote: "When my love swears that she is made of truth, I do believe her, though I know she lies.", source: "Sonnet 138" },
-            { quote: "Being your slave, what should I do but tend upon the hours and times of your desire?", source: "Sonnet 57" },
-            { quote: "Love is a spirit all compact of fire.", source: "Venus and Adonis" },
-            { quote: "Love comforteth like sunshine after rain.", source: "Venus and Adonis" },
-            { quote: "The lunatic, the lover, and the poet are of imagination all compact.", source: "A Midsummer Night's Dream, Act 5, Scene 1" },
-            { quote: "O, she doth teach the torches to burn bright.", source: "Romeo and Juliet, Act 1, Scene 5" },
-            { quote: "She is a woman, therefore may be wooed; she is a woman, therefore may be won.", source: "Titus Andronicus, Act 2, Scene 1" },
-            { quote: "There's beggary in the love that can be reckoned.", source: "Antony and Cleopatra, Act 1, Scene 1" },
-            { quote: "Age cannot wither her, nor custom stale her infinite variety.", source: "Antony and Cleopatra, Act 2, Scene 2" },
-            { quote: "Lovers can see to do their amorous rites by their own beauties.", source: "Romeo and Juliet, Act 3, Scene 2" },
-            { quote: "Come, night; come, Romeo; come, thou day in night; for thou wilt lie upon the wings of night whiter than new snow upon a raven's back.", source: "Romeo and Juliet, Act 3, Scene 2" },
-            { quote: "Give me my Romeo; and, when I shall die, take him and cut him out in little stars.", source: "Romeo and Juliet, Act 3, Scene 2" },
-            { quote: "Two loves I have of comfort and despair.", source: "Sonnet 144" },
-            { quote: "Let me not to the marriage of true minds admit impediments. Love is not love which alters when it alteration finds.", source: "Sonnet 116" }
+            { quote: null, source: "Bel Tempo, Ann Patchett" },
+            { quote: null, source: "The Name of the Rose, Umberto Eco" },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null },
+            { quote: null, source: null }
         ];
 
         const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII",
@@ -655,8 +655,10 @@
             const entry = DOORS[day - 1];
             modalRoman.textContent = ROMAN[day - 1];
             modalDay.textContent = `December ${day}`;
-            modalQuote.textContent = `“${entry.quote}”`;
-            modalSource.textContent = entry.source;
+            modalQuote.hidden = !entry.quote;
+            modalQuote.textContent = entry.quote ? `“${entry.quote}”` : '';
+            modalSource.hidden = !entry.source;
+            modalSource.textContent = entry.source || '';
 
             const fileName = String(day).padStart(2, '0') + '.mp3';
             const audio = document.createElement('audio');
