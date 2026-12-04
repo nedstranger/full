@@ -691,7 +691,7 @@
             const fileName = String(day).padStart(2, '0') + '.mp3';
             const audio = document.createElement('audio');
             audio.controls = true;
-            audio.preload = 'none';
+            audio.preload = 'metadata';
             audio.src = AUDIO_DIR + fileName;
 
             const fallback = document.createElement('div');
