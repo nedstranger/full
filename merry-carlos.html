@@ -307,6 +307,16 @@
             letter-spacing: 0.5px;
             opacity: 0.45;
         }
+        .modal-fact {
+            margin-top: 1.75rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(244, 244, 244, 0.1);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            line-height: 1.7;
+            opacity: 0.65;
+            text-align: left;
+        }
         .modal-close {
             position: absolute;
             top: 1rem;
@@ -418,6 +428,7 @@
             <div class="modal-quote" id="modal-quote"></div>
             <div class="modal-source" id="modal-source"></div>
             <div class="modal-audio-wrap" id="modal-audio-wrap"></div>
+            <div class="modal-fact" id="modal-fact" hidden></div>
         </div>
     </div>
 
@@ -431,30 +442,30 @@
         const AUDIO_DIR = 'Assets/Audio/Advent/';
 
         const DOORS = [
-            { quote: "If music be the food of love, play on.", source: "Twelfth Night, Act 1, Scene 1" },
-            { quote: null, source: "Bel Tempo, Ann Patchett" },
-            { quote: null, source: "The Name of the Rose, Umberto Eco" },
-            { quote: null, source: "The Flanders Panel, Arturo Pérez-Reverte" },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null },
-            { quote: null, source: null }
+            { quote: "If music be the food of love, play on.", source: "Twelfth Night, Act 1, Scene 1", fact: null },
+            { quote: null, source: "Bel Tempo, Ann Patchett", fact: null },
+            { quote: null, source: "The Name of the Rose, Umberto Eco", fact: null },
+            { quote: null, source: "The Flanders Panel, Arturo Pérez-Reverte", fact: null },
+            { quote: null, source: "Shantaram, Gregory David Roberts", fact: "Fun fact: I once walked past Gregory David Roberts in a bar in Mumbai (the bar he writes about in the book... scary Aussie former convict...)" },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null },
+            { quote: null, source: null, fact: null }
         ];
 
         const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII",
@@ -551,6 +562,7 @@
         const modalQuote = document.getElementById('modal-quote');
         const modalSource = document.getElementById('modal-source');
         const modalAudioWrap = document.getElementById('modal-audio-wrap');
+        const modalFact = document.getElementById('modal-fact');
 
         function openDoor(day, el) {
             el.classList.add('opened');
@@ -561,6 +573,8 @@
             modalQuote.textContent = entry.quote ? `“${entry.quote}”` : '';
             modalSource.hidden = !entry.source;
             modalSource.textContent = entry.source || '';
+            modalFact.hidden = !entry.fact;
+            modalFact.textContent = entry.fact || '';
 
             const fileName = String(day).padStart(2, '0') + '.mp3';
             const audio = document.createElement('audio');
