@@ -108,18 +108,6 @@
             opacity: 0.6;
         }
 
-        .dear-note {
-            max-width: 560px;
-            margin: 0 auto 2rem;
-            text-align: center;
-            font-family: var(--font-sans);
-            font-size: 0.85rem;
-            font-weight: 300;
-            letter-spacing: 0.5px;
-            line-height: 1.8;
-            opacity: 0.7;
-        }
-
         .intro {
             max-width: 620px;
             margin: 0 auto 4rem;
@@ -294,7 +282,21 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 1.5rem;
+        }
+        .audio-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             gap: 0.75rem;
+            width: 100%;
+        }
+        .audio-track-label {
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            opacity: 0.5;
         }
         .modal-audio-wrap audio {
             width: 100%;
@@ -506,8 +508,6 @@
         <h1>An Advent Calendar</h1>
     </div>
 
-    <p class="dear-note container">Dear S, please confirm your presence on this journey, by stating the following password to E: &lsquo;Rodolfo The Red Nosed Reindeer&rsquo;</p>
-
     <p class="intro container">Though Christmas be a time of woe<br>
         A clusterfuck of gifts and snow<br>
         I&rsquo;ll warm you as the month unfolds<br>
@@ -556,7 +556,7 @@
             { quote: null, source: "Bel Tempo, Ann Patchett", fact: null },
             { quote: null, source: "The Name of the Rose, Umberto Eco", fact: null },
             { quote: null, source: "The Flanders Panel, Arturo Pérez-Reverte", fact: null },
-            { quote: null, source: "Shantaram, Gregory David Roberts", fact: "Fun fact: I once walked past Gregory David Roberts in a bar in Mumbai (the bar he writes about in the book... scary Aussie former convict...)" },
+            { quote: null, source: "Shantaram, Gregory David Roberts", fact: "Fun fact: I once walked past Gregory David Roberts in a bar in Mumbai (the bar he writes about in the book... scary Aussie former convict...)", extras: [{ label: "Bonus Message", file: "05b.mp3" }] },
             { quote: null, source: null, fact: null },
             { quote: null, source: null, fact: null },
             { quote: null, source: null, fact: null },
@@ -688,11 +688,29 @@
             modalFact.hidden = !entry.fact;
             modalFact.textContent = entry.fact || '';
 
-            const fileName = String(day).padStart(2, '0') + '.mp3';
+            const tracks = [
+                { file: String(day).padStart(2, '0') + '.mp3', label: null },
+                ...(entry.extras || [])
+            ];
+            modalAudioWrap.replaceChildren(...tracks.map(buildAudioTrack));
+            modal.classList.add('active');
+        }
+
+        function buildAudioTrack({ file, label }) {
+            const track = document.createElement('div');
+            track.className = 'audio-track';
+
+            if (label) {
+                const labelEl = document.createElement('div');
+                labelEl.className = 'audio-track-label';
+                labelEl.textContent = label;
+                track.appendChild(labelEl);
+            }
+
             const audio = document.createElement('audio');
             audio.controls = true;
             audio.preload = 'metadata';
-            audio.src = AUDIO_DIR + fileName;
+            audio.src = AUDIO_DIR + file;
 
             const fallback = document.createElement('div');
             fallback.className = 'modal-audio-fallback';
@@ -704,8 +722,8 @@
                 fallback.hidden = false;
             });
 
-            modalAudioWrap.replaceChildren(audio, fallback);
-            modal.classList.add('active');
+            track.append(audio, fallback);
+            return track;
         }
 
         function closeModal() {

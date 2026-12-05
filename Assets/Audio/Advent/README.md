@@ -1,7 +1,8 @@
-# Ye Olde Advente Calendar — audio files
+# An Advent Calendar — audio files
 
-This folder feeds the 24 doors on `/ye-olde-advente-calendar`. Drop each
-recording in here as an **MP3**, named with a two-digit day number:
+This folder feeds the 24 doors on `/merry-carlos` (and its preview at
+`/merry-carlos-test`). Drop each recording in here as an **MP3**, named
+with a two-digit day number:
 
 ```
 01.mp3   02.mp3   03.mp3   ...   24.mp3
@@ -11,6 +12,15 @@ The page requests `Assets/Audio/Advent/{day}.mp3` when a door is opened.
 If a file is missing, that door just shows "recording still being set
 down" instead of breaking — so it's fine to add these gradually as you
 record them.
+
+**Extra tracks on a day** (e.g. a bonus message) go in the same folder
+under any other filename — day 5 uses `05b.mp3` for its "Bonus Message"
+track — and get wired up via the `extras` field on that day's entry in
+the `DOORS` array in both HTML files, e.g.:
+
+```js
+{ quote: ..., source: ..., extras: [{ label: "Bonus Message", file: "05b.mp3" }] }
+```
 
 Each day's recording pairs with the quote already set in the page
 (`ye-olde-advente-calendar.html`, the `DOORS` array). For planning,
