@@ -131,6 +131,9 @@
             cursor: pointer;
             transition: opacity 0.3s;
         }
+        .card-frame img[hidden] {
+            display: none;
+        }
         .card-frame img:hover {
             opacity: 0.85;
         }
@@ -144,6 +147,9 @@
             letter-spacing: 1px;
             text-transform: uppercase;
             opacity: 0.35;
+        }
+        .card-placeholder[hidden] {
+            display: none;
         }
         .card-placeholder i {
             font-size: 2rem;
@@ -391,7 +397,7 @@
             <h3>A Song For You</h3>
             <audio controls preload="metadata" src="Assets/Audio/CarlosCard/song.mp3"></audio>
             <br>
-            <a class="gift-download" href="Assets/Audio/CarlosCard/song.mp3" download="Ned Stranger - A Song For You.mp3"><i class="fas fa-download"></i>Download</a>
+            <a class="gift-download" href="Assets/Audio/CarlosCard/song.mp3" download="GiftNumberNine.mp3"><i class="fas fa-download"></i>Download</a>
         </div>
     </div>
 
