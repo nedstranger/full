@@ -128,6 +128,11 @@
             max-height: 70vh;
             width: auto;
             height: auto;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .card-frame img:hover {
+            opacity: 0.85;
         }
         .card-placeholder {
             display: flex;
@@ -143,40 +148,76 @@
         .card-placeholder i {
             font-size: 2rem;
         }
-        .card-nav {
-            display: flex;
+        /* --- Song Dialog --- */
+        .gift-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2500;
+            background: rgba(26, 26, 26, 0.88);
+            backdrop-filter: blur(4px);
+            display: none;
             align-items: center;
             justify-content: center;
-            gap: 2rem;
-            margin-top: 1.5rem;
+            padding: 2rem;
         }
-        .card-nav button {
-            background: transparent;
-            border: 1px solid rgba(244, 244, 244, 0.3);
-            color: var(--color-light);
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: background-color 0.3s, border-color 0.3s;
+        .gift-modal.active {
+            display: flex;
         }
-        .card-nav button:hover:not(:disabled) {
-            background-color: rgba(244, 244, 244, 0.1);
-            border-color: var(--color-light);
+        .gift-modal-box {
+            max-width: 440px;
+            width: 100%;
+            background: var(--color-dark);
+            border: 1px solid rgba(244, 244, 244, 0.15);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            position: relative;
         }
-        .card-nav button:disabled {
-            opacity: 0.25;
-            cursor: not-allowed;
+        .gift-modal-box h3 {
+            font-family: var(--font-olde);
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: var(--color-accent);
+            margin-bottom: 2rem;
         }
-        .card-label {
+        .gift-modal-box audio {
+            width: 100%;
+            max-width: 340px;
+            accent-color: var(--color-accent);
+            margin-bottom: 1.25rem;
+        }
+        .gift-download {
+            display: inline-block;
             font-family: var(--font-sans);
             font-size: 0.75rem;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
-            opacity: 0.5;
-            min-width: 140px;
-            text-align: center;
+            color: var(--color-light);
+            text-decoration: none;
+            opacity: 0.6;
+            transition: opacity 0.2s, color 0.2s;
+        }
+        .gift-download i {
+            margin-right: 0.4rem;
+        }
+        .gift-download:hover {
+            opacity: 1;
+            color: var(--color-accent);
+        }
+        .gift-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            background: none;
+            border: none;
+            color: var(--color-light);
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .gift-modal-close:hover {
+            opacity: 1;
         }
 
         /* --- Footer --- */
@@ -337,17 +378,22 @@
 
     <div class="card-wrap container">
         <div class="card-frame" id="card-frame"></div>
-        <div class="card-nav">
-            <button type="button" id="card-prev" aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>
-            <div class="card-label" id="card-label"></div>
-            <button type="button" id="card-next" aria-label="Next page"><i class="fas fa-chevron-right"></i></button>
-        </div>
     </div>
 
     <footer>
         <p>© 2026 Ned Stranger. All rights reserved.</p>
         <p>Website design by Ned Stranger</p>
     </footer>
+
+    <div class="gift-modal" id="song-modal">
+        <div class="gift-modal-box">
+            <button class="gift-modal-close" id="song-modal-close" aria-label="Close">&times;</button>
+            <h3>A Song For You</h3>
+            <audio controls preload="metadata" src="Assets/Audio/CarlosCard/song.mp3"></audio>
+            <br>
+            <a class="gift-download" href="Assets/Audio/CarlosCard/song.mp3" download="Ned Stranger - A Song For You.mp3"><i class="fas fa-download"></i>Download</a>
+        </div>
+    </div>
 
     <script>
         // ------------------------------------------------------------------
@@ -363,19 +409,14 @@
 
         let current = 0;
         const frame = document.getElementById('card-frame');
-        const label = document.getElementById('card-label');
-        const prevBtn = document.getElementById('card-prev');
-        const nextBtn = document.getElementById('card-next');
 
         function render() {
             const page = PAGES[current];
-            label.textContent = `${page.label} — ${current + 1} / ${PAGES.length}`;
-            prevBtn.disabled = current === 0;
-            nextBtn.disabled = current === PAGES.length - 1;
 
             const img = document.createElement('img');
             img.src = IMAGE_DIR + page.file;
             img.alt = page.label;
+            img.addEventListener('click', advance);
 
             const placeholder = document.createElement('div');
             placeholder.className = 'card-placeholder';
@@ -390,17 +431,29 @@
             frame.replaceChildren(img, placeholder);
         }
 
-        prevBtn.addEventListener('click', () => {
-            if (current > 0) {
-                current--;
-                render();
-            }
-        });
-        nextBtn.addEventListener('click', () => {
+        function advance() {
             if (current < PAGES.length - 1) {
                 current++;
                 render();
+            } else {
+                openSongModal();
             }
+        }
+
+        const songModal = document.getElementById('song-modal');
+        function openSongModal() {
+            songModal.classList.add('active');
+        }
+        function closeSongModal() {
+            songModal.classList.remove('active');
+            songModal.querySelectorAll('audio').forEach(a => a.pause());
+        }
+        document.getElementById('song-modal-close').addEventListener('click', closeSongModal);
+        songModal.addEventListener('click', (e) => {
+            if (e.target === songModal) closeSongModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSongModal();
         });
 
         render();
