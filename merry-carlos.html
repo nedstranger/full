@@ -117,6 +117,28 @@
             opacity: 0.85;
         }
 
+        /* --- Final Gift Button --- */
+        .final-gift {
+            text-align: center;
+            padding-bottom: 3rem;
+        }
+        .final-gift-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border: 1px solid var(--color-accent);
+            color: var(--color-accent);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .final-gift-button:hover {
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+        }
+
         /* --- Countdown --- */
         .countdown {
             text-align: center;
@@ -398,6 +420,10 @@
         <h1>An Advent Calendar</h1>
     </div>
 
+    <div class="final-gift container" id="final-gift" hidden>
+        <a href="/your-carlos-card" class="final-gift-button">Your Final Gift</a>
+    </div>
+
     <div class="countdown container" id="countdown" hidden>
         <div class="countdown-units">
             <div class="unit"><span class="num" id="cd-days">00</span><span class="label">Days</span></div>
@@ -540,6 +566,16 @@
             tickCountdown();
             countdownInterval = setInterval(tickCountdown, 1000);
         }
+
+        // The final-gift button only appears on Christmas Day itself
+        // (?preview=1 also shows it early, for testing).
+        function updateFinalGiftButton() {
+            const now = new Date();
+            const isDec25 = now.getMonth() === 11 && now.getDate() === 25;
+            document.getElementById('final-gift').hidden = !(PREVIEW || isDec25);
+        }
+        updateFinalGiftButton();
+        setInterval(updateFinalGiftButton, 60000);
 
         function ordinalSuffix(n) {
             if (n % 100 >= 11 && n % 100 <= 13) return 'th';
