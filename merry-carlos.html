@@ -571,7 +571,7 @@
         // (?preview=1 also shows it early, for testing).
         function updateFinalGiftButton() {
             const now = new Date();
-            const isDec25 = now.getMonth() === 11 && now.getDate() === 25;
+            const isDec25 = now.getMonth() === 11 && now.getDate() >= 25;
             document.getElementById('final-gift').hidden = !(PREVIEW || isDec25);
         }
         updateFinalGiftButton();

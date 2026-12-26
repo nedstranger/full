@@ -672,7 +672,7 @@
         // The final-gift button only appears on Christmas Day itself
         // (PREVIEW always shows it here, for testing).
         const today = new Date();
-        const isDec25 = today.getMonth() === 11 && today.getDate() === 25;
+        const isDec25 = today.getMonth() === 11 && today.getDate() >= 25;
         document.getElementById('final-gift').hidden = !(PREVIEW || isDec25);
 
         function ordinalSuffix(n) {
